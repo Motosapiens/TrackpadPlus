@@ -10,8 +10,8 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TrackpadPlus")]
 [assembly: AssemblyCompany("motosapiens")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 motosapiens. MIT License.")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace TrackpadPlusSetup
 {
@@ -23,7 +23,7 @@ namespace TrackpadPlusSetup
     static class Setup
     {
         public const string AppName = "TrackpadPlus";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
         const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\TrackpadPlus";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 

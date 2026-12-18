@@ -1,4 +1,4 @@
-﻿TrackpadPlus 1.0.0
+﻿TrackpadPlus 1.1.0
 โปรแกรมเสริมสำหรับ Apple Magic Trackpad บน Windows
 ==================================================
 
@@ -33,7 +33,7 @@ TrackpadPlus เพิ่มความสามารถให้ Magic Trackp
   - ใน Settings > Bluetooth & devices > Touchpad ควรเห็นหน้าตั้งค่าทัชแพด
 
 ขั้นที่ 2  ติดตั้ง TrackpadPlus
-  - เปิดไฟล์ TrackpadPlus-Setup-1.0.0.exe
+  - เปิดไฟล์ TrackpadPlus-Setup-1.1.0.exe
   - ถ้าขึ้นหน้าเตือนสีน้ำเงิน "Windows protected your PC" ให้กด "More info" แล้วกด "Run anyway"
     (ขึ้นเพราะไฟล์ยังไม่ได้เซ็นชื่อดิจิทัล ไม่ได้แปลว่ามีไวรัส ตรวจไฟล์ได้จากค่า SHA-256 ด้านล่าง)
   - เลือกตัวเลือกที่ต้องการแล้วกด ติดตั้ง ไม่ต้องใช้สิทธิ์ admin

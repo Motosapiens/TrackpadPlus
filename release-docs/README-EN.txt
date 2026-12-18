@@ -1,4 +1,4 @@
-﻿TrackpadPlus 1.0.0
+﻿TrackpadPlus 1.1.0
 Companion app for the Apple Magic Trackpad on Windows
 =====================================================
 
@@ -22,7 +22,7 @@ Requirements
 
 Install
 1. (Magic Trackpad only) Install the driver and check that the cursor, tap and two-finger scroll work.
-2. Run TrackpadPlus-Setup-1.0.0.exe. No admin rights needed.
+2. Run TrackpadPlus-Setup-1.1.0.exe. No admin rights needed.
    If SmartScreen says "Windows protected your PC", click "More info", then "Run anyway".
    The file is not code-signed; you can check it against SHA256SUMS.txt.
 3. In Settings > Bluetooth & devices > Touchpad, set the three- and four-finger

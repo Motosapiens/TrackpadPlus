@@ -151,15 +151,25 @@ namespace TrackpadPlus
         {
             var page = new TabPage("ทั่วไป") { Padding = new Padding(10) };
             var t = NewTable(2);
-            chkStartup = new CheckBox { Text = "เปิดโปรแกรมพร้อม Windows", Checked = Settings.StartWithWindows, AutoSize = true };
-            AddSpan(t, chkStartup);
+            if (AppPackage.IsPackaged)
+            {
+                // Store install: start-up is the package's StartupTask, switched in Windows Settings.
+                var startupLink = new LinkLabel { Text = "เปิดโปรแกรมพร้อม Windows: ตั้งค่าได้ที่ Settings › Apps › Startup", AutoSize = true };
+                startupLink.LinkClicked += delegate { try { Process.Start("ms-settings:startupapps"); } catch { } };
+                AddSpan(t, startupLink);
+            }
+            else
+            {
+                chkStartup = new CheckBox { Text = "เปิดโปรแกรมพร้อม Windows", Checked = Settings.StartWithWindows, AutoSize = true };
+                AddSpan(t, chkStartup);
+            }
             numLowBattery = new NumericUpDown { Minimum = 0, Maximum = 80, Value = Clamp(settings.LowBatteryPercent, 0, 80), Width = 80 };
             AddRow(t, "เตือนเมื่อแบตต่ำกว่า (%) (0 = ไม่เตือน)", numLowBattery);
             var link = new LinkLabel { Text = "เปิดโฟลเดอร์ตั้งค่าและ log", AutoSize = true };
             link.LinkClicked += delegate
             {
                 System.IO.Directory.CreateDirectory(Settings.Folder);
-                Process.Start("explorer.exe", "\"" + Settings.Folder + "\"");
+                Process.Start("explorer.exe", "\"" + AppPackage.VisibleSettingsFolder + "\"");
             };
             AddSpan(t, link);
             page.Controls.Add(t);
@@ -205,7 +215,7 @@ namespace TrackpadPlus
             settings.DragReleaseMs = trkRelease.Value * 100;
             settings.Save();
 
-            try { Settings.StartWithWindows = chkStartup.Checked; }
+            try { if (chkStartup != null) Settings.StartWithWindows = chkStartup.Checked; }
             catch (Exception ex) { Log.Write("startup: " + ex.Message); }
 
             if (tp.Available)

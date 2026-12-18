@@ -63,7 +63,7 @@ namespace TrackpadPlus
             batteryTimer.Tick += delegate { RefreshBattery(); };
             batteryTimer.Start();
             RefreshBattery();
-            Log.Write("started");
+            Log.Write("started" + (AppPackage.IsPackaged ? " (package " + AppPackage.FamilyName + ")" : ""));
         }
 
         void OnFrame(TouchFrame f)
@@ -94,6 +94,15 @@ namespace TrackpadPlus
             miDrag.Checked = settings.ThreeFingerDrag;
             if (!settings.ThreeFingerDrag) engine.Reset();
             settings.Save();
+        }
+
+        /// <summary>First launch: show that we are running, since the app otherwise lives only in the tray.</summary>
+        public void Welcome()
+        {
+            try { settings.Save(); } catch (Exception ex) { Log.Write("save: " + ex.Message); }
+            ShowLive();
+            tray.ShowBalloonTip(10000, "TrackpadPlus ทำงานอยู่ในถาดระบบ",
+                "คลิกขวาที่ไอคอนตรงมุมขวาล่างเพื่อเปิดการตั้งค่า หรือดับเบิลคลิกเพื่อดูนิ้วแบบสด", ToolTipIcon.Info);
         }
 
         public void ShowLive()
@@ -207,15 +216,27 @@ namespace TrackpadPlus
         static void Main(string[] args)
         {
             bool created;
+            using (var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "TrackpadPlus.Show"))
             using (var mutex = new Mutex(true, "TrackpadPlus.SingleInstance", out created))
             {
-                if (!created) return;
+                if (!created)
+                {
+                    // Already running (e.g. started with Windows): opening it again from Start shows the live view.
+                    showSignal.Set();
+                    return;
+                }
+                bool firstRun = !Settings.Exists;
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e) { Log.Write("ui error: " + e.Exception); };
                 var app = new TrayApp();
-                if (Array.IndexOf(args, "--live") >= 0) app.ShowLive();
+                if (firstRun) app.Welcome();
+                else if (Array.IndexOf(args, "--live") >= 0) app.ShowLive();
+                var poll = new System.Windows.Forms.Timer { Interval = 300 };
+                poll.Tick += delegate { if (showSignal.WaitOne(0)) app.ShowLive(); };
+                poll.Start();
                 Application.Run(app);
+                poll.Dispose();
             }
         }
     }

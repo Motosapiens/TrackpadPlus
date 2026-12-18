@@ -32,11 +32,11 @@ Windows มี gesture 3 และ 4 นิ้วของตัวเองอ�
 ให้ตั้ง gesture 3 และ 4 นิ้วใน Settings › Bluetooth & devices › Touchpad เป็น "Nothing"
 
 ## ติดตั้ง
-เปิด `dist\TrackpadPlus-Setup-1.0.0.exe` โปรแกรมจะติดตั้งเฉพาะผู้ใช้ที่ `%LOCALAPPDATA%\Programs\TrackpadPlus`
+เปิด `dist\TrackpadPlus-Setup-1.1.0.exe` โปรแกรมจะติดตั้งเฉพาะผู้ใช้ที่ `%LOCALAPPDATA%\Programs\TrackpadPlus`
 โดยไม่ต้องใช้สิทธิ์ admin สร้างทางลัดใน Start menu (เลือกให้สร้างบนเดสก์ท็อปหรือให้เปิดพร้อม Windows ได้)
 และขึ้นในรายการ Settings › Apps ซึ่งใช้ถอนการติดตั้งได้
 
-- ติดตั้งแบบเงียบ: `TrackpadPlus-Setup-1.0.0.exe /quiet`
+- ติดตั้งแบบเงียบ: `TrackpadPlus-Setup-1.1.0.exe /quiet`
 - ถอนแบบเงียบ: `"%LOCALAPPDATA%\Programs\TrackpadPlus\uninstall.exe" /uninstall /quiet`
   (แบบเงียบจะเก็บไฟล์ตั้งค่าไว้ ถ้าถอนผ่านหน้าจอจะมีถามว่าจะลบไฟล์ตั้งค่าด้วยไหม)
 
@@ -53,11 +53,23 @@ Windows มี gesture 3 และ 4 นิ้วของตัวเองอ�
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-ได้ไฟล์ `bin\TrackpadPlus.exe`, ไฟล์ติดตั้ง `dist\TrackpadPlus-Setup-1.0.0.exe`
+ได้ไฟล์ `bin\TrackpadPlus.exe`, ไฟล์ติดตั้ง `dist\TrackpadPlus-Setup-1.1.0.exe`
 และโฟลเดอร์ `release\` สำหรับแจก (ไฟล์ติดตั้ง คู่มือไทยและอังกฤษ LICENSE ค่า SHA-256
 ไฟล์ zip และข้อความสำหรับหน้า GitHub Release) ถ้าใส่ `--live` ตอนเปิด จะเปิดหน้ามุมมองนิ้วสดทันที
 
 ไฟล์ตั้งค่าและ log อยู่ที่ `%APPDATA%\TrackpadPlus\`
+
+## แพ็กเกจ Microsoft Store (MSIX)
+```powershell
+powershell -ExecutionPolicy Bypass -File build-msix.ps1
+```
+ได้ไฟล์ `dist\TrackpadPlus-<version>.msix` ที่ยังไม่ได้เซ็น (Store เซ็นให้ตอนผ่านการตรวจ)
+- ใส่ค่า Product identity จาก Partner Center ใน `store\identity.ps1` ก่อน build ตัวที่จะส่งจริง
+- ต้องมี `makeappx.exe` และ `makepri.exe` จาก Windows SDK หรือจากแพ็กเกจ NuGet
+  `Microsoft.Windows.SDK.BuildTools` ที่แตกไว้ใน `tools\sdk-buildtools`
+- ทดสอบในเครื่อง: เปิด Developer Mode แล้วใส่ `-RegisterForTest`
+- ไอคอนของ Store สร้างด้วย `assets\make-store-assets.ps1`
+- ร่างหน้าร้านและข้อความถึงผู้ตรวจอยู่ใน [store/listing.md](store/listing.md) นโยบายความเป็นส่วนตัวอยู่ใน [PRIVACY.md](PRIVACY.md)
 
 ## เครดิตและลิขสิทธิ์
 - ไดรเวอร์ทัชแพด: [MagicTrackpad2ForWindows](https://github.com/vitoplantamura/MagicTrackpad2ForWindows) โดย Vito Plantamura (โปรเจกต์แยก ไม่ได้รวมมาในโปรแกรมนี้)

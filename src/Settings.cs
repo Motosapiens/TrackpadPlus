@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
 namespace TrackpadPlus
@@ -28,12 +29,49 @@ namespace TrackpadPlus
         }
     }
 
+    /// <summary>Whether we run from an MSIX package (Microsoft Store install).</summary>
+    static class AppPackage
+    {
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        static extern int GetCurrentPackageFamilyName(ref int length, StringBuilder name);
+
+        /// <summary>Package family name, or null when not packaged (plain exe install).</summary>
+        public static readonly string FamilyName = ReadFamilyName();
+        public static bool IsPackaged { get { return FamilyName != null; } }
+
+        static string ReadFamilyName()
+        {
+            try
+            {
+                int len = 0;
+                if (GetCurrentPackageFamilyName(ref len, null) != 122 /* ERROR_INSUFFICIENT_BUFFER */) return null;
+                var sb = new StringBuilder(len);
+                return GetCurrentPackageFamilyName(ref len, sb) == 0 ? sb.ToString() : null;
+            }
+            catch { return null; }   // API missing on very old Windows
+        }
+
+        /// <summary>Where Explorer actually sees our settings. A packaged app's writes to
+        /// %APPDATA% are redirected into the package's LocalCache folder.</summary>
+        public static string VisibleSettingsFolder
+        {
+            get
+            {
+                if (!IsPackaged) return Settings.Folder;
+                string redirected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Packages", FamilyName, "LocalCache", "Roaming", "TrackpadPlus");
+                return Directory.Exists(redirected) ? redirected : Settings.Folder;
+            }
+        }
+    }
+
     /// <summary>Gesture identifiers: "3.up", "3.down", "3.left", "3.right", "3.tap", same for 4.</summary>
     public class Settings
     {
         public static readonly string Folder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TrackpadPlus");
         static string FilePath { get { return Path.Combine(Folder, "settings.ini"); } }
+        public static bool Exists { get { return File.Exists(FilePath); } }
 
         public bool GesturesEnabled = true;
         public double SwipeThreshold = 0.16;   // fraction of pad height the fingers must travel
@@ -115,7 +153,7 @@ namespace TrackpadPlus
             File.WriteAllText(FilePath, sb.ToString(), new UTF8Encoding(false));
         }
 
-        // ---- start with Windows ----
+        // ---- start with Windows (plain exe install only; the Store package uses its StartupTask) ----
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
         public static bool StartWithWindows

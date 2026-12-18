@@ -2,7 +2,7 @@
 # No SDK needed. Output: bin\TrackpadPlus.exe and dist\TrackpadPlus-Setup-<version>.exe
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$version = '1.0.0'
+$version = '1.1.0'
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $icon = "$root\assets\TrackpadPlus.ico"
 if (-not (Test-Path $icon)) { & "$root\assets\make-icon.ps1" -Out $icon }
